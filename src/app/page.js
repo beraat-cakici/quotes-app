@@ -25,8 +25,8 @@ export default function Home() {
               aria-pressed={isLiked}
               className={
                 isLiked
-                  ? "text-red-500 hover:text-red-600"
-                  : "text-muted-foreground hover:text-red-500"
+                  ? "text-destructive hover:text-destructive/80"
+                  : "text-muted-foreground hover:text-destructive"
               }
             >
               <Heart className={isLiked ? "fill-current" : ""} />
