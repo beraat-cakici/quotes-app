@@ -7,6 +7,9 @@ import { useQuotes } from "@/context/QuotesContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
+import { AuthorText } from "@/components/typography/AuthorText";
+import { QuoteText } from "@/components/typography/QuoteText";
+
 export default function LikedQuotes() {
   const { quotes, userId, likeQuote } = useQuotes();
 
@@ -59,13 +62,8 @@ export default function LikedQuotes() {
                   </div>
 
                   <CardContent className="flex flex-col gap-5">
-                    <blockquote className="text-lg leading-relaxed text-foreground sm:text-xl">
-                      "{quote.quote}"
-                    </blockquote>
-
-                    <p className="text-right text-sm font-semibold text-muted-foreground">
-                      — {quote.author}
-                    </p>
+                    <QuoteText>{currentQuote.quote}</QuoteText>
+                    <AuthorText>— {currentQuote.author}</AuthorText>
                   </CardContent>
                 </Card>
               );
