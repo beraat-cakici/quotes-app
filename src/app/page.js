@@ -4,6 +4,8 @@ import { useQuotes } from "@/context/QuotesContext";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Heart } from "lucide-react";
+import { AuthorText } from "@/components/typography/AuthorText";
+import { QuoteText } from "@/components/typography/QuoteText";
 
 export default function Home() {
   const { quotes, likeQuote, userId, handlePrevious, handleNext, index } =
@@ -35,16 +37,11 @@ export default function Home() {
 
           <div
             className={`flex min-h-[180px] flex-col justify-between rounded-lg p-5 sm:p-6 ${
-              isLiked ? "bg-rose-50 dark:bg-rose-950/15" : "bg-muted"
+              isLiked ? "bg-destructive/10" : "bg-muted"
             }`}
           >
-            <blockquote className="text-center text-lg font-medium leading-relaxed sm:text-xl">
-              "{currentQuote.quote}"
-            </blockquote>
-
-            <p className="mt-8 text-right text-sm font-semibold text-muted-foreground">
-              — {currentQuote.author}
-            </p>
+            <QuoteText>{currentQuote.quote}</QuoteText>
+            <AuthorText>— {currentQuote.author}</AuthorText>
           </div>
         </CardContent>
 
