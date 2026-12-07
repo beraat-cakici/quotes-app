@@ -1,92 +1,69 @@
 "use client";
 
-import { QuoteText } from "@/components/typography/QuoteText";
+import { useQuotes } from "@/context/QuotesContext";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Heart } from "lucide-react";
 import { AuthorText } from "@/components/typography/AuthorText";
-import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
-import { quotes as intialQuotes } from "@/quotes";
-import { useState } from "react";
-
-const userId = "user-123";
+import { QuoteText } from "@/components/typography/QuoteText";
 
 export default function Home() {
-  const [quotes, setQuotes] = useState([...intialQuotes]);
-  const [index, setIndex] = useState(0);
-  const isLiked = quotes[index].likedBy.includes(userId);
+  const { quotes, likeQuote, userId, handlePrevious, handleNext, index } =
+    useQuotes();
 
-  function handlePrevious() {
-    setIndex((currentIndex) =>
-      currentIndex === 0 ? quotes.length - 1 : currentIndex - 1,
-    );
-  }
-
-  function handleNext() {
-    setIndex((currentIndex) =>
-      currentIndex === quotes.length - 1 ? 0 : currentIndex + 1,
-    );
-  }
-
-  function handleLike() {
-    setQuotes((prevQuotes) => {
-      return prevQuotes.map((quote, quoteIndex) => {
-        if (quoteIndex === index) {
-          const alreadyLiked = quote.likedBy.includes(userId);
-
-          return {
-            ...quote,
-            likedBy: alreadyLiked
-              ? quote.likedBy.filter((id) => id !== userId)
-              : [...quote.likedBy, userId],
-          };
-        }
-
-        return quote;
-      });
-    });
-  }
+  const currentQuote = quotes[index];
+  const isLiked = currentQuote.likedBy.includes(userId);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-8">
-      <Card>
-        <div className="flex justify-end">
-          <Button
-            title={isLiked ? "\u2665" : "\u2661"}
-            handleClick={handleLike}
-            className={
-              isLiked
-                ? "text-red-600 text-2xl"
-                : "text-gray-400 hover:text-red-500 text-2xl"
-            }
-          />
-        </div>
-        <Card
-          className={
-            isLiked ? "bg-rose-50 border-rose-200" : "bg-white border-gray-200"
-          }
-        >
-          <div className="flex min-h-[130px] flex-col">
-            <div className="flex-grow">
-              <QuoteText>{quotes[index].quote}</QuoteText>
-            </div>
-
-            <div className="mt-6">
-              <AuthorText>{quotes[index].author}</AuthorText>
-            </div>
+    <main className="flex flex-1 items-center justify-center bg-background px-4 py-8 sm:py-12">
+      <Card className="w-full max-w-xl shadow-lg">
+        <CardContent className="flex flex-col gap-6 sm:gap-8">
+          <div className="flex justify-end">
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              onClick={() => likeQuote(index)}
+              aria-label={isLiked ? "Unlike quote" : "Like quote"}
+              aria-pressed={isLiked}
+              className={
+                isLiked
+                  ? "text-destructive hover:text-destructive/80"
+                  : "text-muted-foreground hover:text-destructive"
+              }
+            >
+              <Heart className={isLiked ? "fill-current" : ""} />
+            </Button>
           </div>
-        </Card>
-        <div className="mt-6 flex justify-between gap-3">
+
+          <div
+            className={`flex min-h-[180px] flex-col justify-between rounded-lg p-5 sm:p-6 ${
+              isLiked ? "bg-destructive/10" : "bg-muted"
+            }`}
+          >
+            <QuoteText>{currentQuote.quote}</QuoteText>
+            <AuthorText>— {currentQuote.author}</AuthorText>
+          </div>
+        </CardContent>
+
+        <CardFooter className="flex flex-col gap-3 sm:flex-row sm:justify-between">
           <Button
-            title="Previous Quote"
-            handleClick={handlePrevious}
-            className="bg-gray-200 text-gray-800 hover:bg-gray-300"
-          />
+            variant="secondary"
+            size="lg"
+            onClick={handlePrevious}
+            className="w-full sm:flex-1"
+          >
+            Previous Quote
+          </Button>
 
           <Button
-            title="Next Quote"
-            handleClick={handleNext}
-            className="bg-gray-200 text-gray-800 hover:bg-gray-300"
-          />
-        </div>
+            variant="default"
+            size="lg"
+            onClick={handleNext}
+            className="w-full sm:flex-1"
+          >
+            Next Quote
+          </Button>
+        </CardFooter>
       </Card>
     </main>
   );
