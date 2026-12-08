@@ -29,12 +29,17 @@ export function Navbar() {
     { href: "/", label: "Home" },
     { href: "/user/quotes/liked", label: "Liked Quotes" },
   ];
+  function handleNavigationClick() {
+    console.log("Navbar dispatched clear-page-search");
 
+    window.dispatchEvent(new Event("clear-page-search"));
+  }
   return (
     <nav className="w-full border-b bg-background">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
         <Link
           href="/"
+          onClick={handleNavigationClick}
           className="text-xl font-bold tracking-tight text-foreground"
         >
           Random Quotes
@@ -50,6 +55,7 @@ export function Navbar() {
                   <NavigationMenuItem key={link.href}>
                     <NavigationMenuLink
                       render={<Link href={link.href} />}
+                      onClick={handleNavigationClick}
                       active={isActive}
                       aria-current={isActive ? "page" : undefined}
                     >
