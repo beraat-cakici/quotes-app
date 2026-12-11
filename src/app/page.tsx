@@ -3,11 +3,12 @@
 import { useQuotes } from "@/context/QuotesContext";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart } from "lucide-react";
+import { Heart, HeartCrack } from "lucide-react";
 import { AuthorText } from "@/components/typography/AuthorText";
 import { QuoteText } from "@/components/typography/QuoteText";
 import { useEffect, useState } from "react";
 import { SearchQuotes } from "@/components/SearchQuotes";
+import { QuoteId } from "@/types";
 
 export default function Home() {
   const { quotes, likeQuote, userId, handlePrevious, handleNext, index } =
@@ -15,6 +16,8 @@ export default function Home() {
 
   const currentQuote = quotes[index];
   const isLiked = currentQuote.likedBy.includes(userId);
+
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -36,6 +39,41 @@ export default function Home() {
       quote.author.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
+  function handleLike(quoteId: QuoteId) {
+    if (!userId) {
+      setShowLoginPrompt(true);
+      return;
+    }
+
+    likeQuote(quoteId);
+  }
+  if (showLoginPrompt) {
+    return (
+      <main className="flex flex-1 items-center justify-center bg-background px-4 py-10">
+        <div className="flex max-w-md flex-col items-center gap-4 text-center">
+          <HeartCrack className="size-12 text-muted-foreground" />
+
+          <h1 className="text-2xl font-bold text-foreground">Login Required</h1>
+
+          <p className="text-muted-foreground">
+            Please log in to like and save your favorite quotes.
+          </p>
+
+          <Button
+            onClick={() => {
+              window.location.href = "/auth/login";
+            }}
+          >
+            Login
+          </Button>
+
+          <Button variant="outline" onClick={() => setShowLoginPrompt(false)}>
+            Go Back
+          </Button>
+        </div>
+      </main>
+    );
+  }
   return (
     <main className="flex flex-1 items-center justify-center bg-background px-4 py-8 sm:py-12">
       <div className="flex w-full max-w-2xl flex-col gap-6">
@@ -47,7 +85,9 @@ export default function Home() {
                 <Button
                   variant="ghost"
                   size="icon-lg"
-                  onClick={() => likeQuote(currentQuote.id)}
+                  onClick={() => {
+                    handleLike(currentQuote.id);
+                  }}
                   aria-label={isLiked ? "Unlike quote" : "Like quote"}
                   aria-pressed={isLiked}
                   className={
@@ -102,7 +142,9 @@ export default function Home() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => likeQuote(quote.id)}
+                        onClick={() => {
+                          handleLike(quote.id);
+                        }}
                         aria-label={
                           isLiked
                             ? `Unlike quote by ${quote.author}`

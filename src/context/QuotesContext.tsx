@@ -9,63 +9,84 @@ import {
 } from "react";
 
 import { quotes as initialQuotes } from "@/quotes";
-import type { Quote, QuoteId } from "@/types";
+import type {
+  Quote,
+  QuoteId,
+  QuotesContextValue,
+  QuotesProviderProps,
+} from "@/types";
 
 const QuotesContext = createContext<QuotesContextValue | undefined>(undefined);
 
-const userId = "user-123";
-const STORAGE_KEY = "likedQuoteIds";
-
-interface QuotesContextValue {
-  quotes: Quote[];
-  userId: string;
-  index: number;
-  likeQuote: (quoteId: QuoteId) => void;
-  handlePrevious: () => void;
-  handleNext: () => void;
-}
-
-interface QuotesProviderProps {
-  children: ReactNode;
-}
-
-export function QuotesProvider({ children }: QuotesProviderProps) {
+export function QuotesProvider({
+  children,
+  userId,
+  roles,
+}: QuotesProviderProps) {
   const [quotes, setQuotes] = useState<Quote[]>(initialQuotes);
   const [index, setIndex] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
+
+  const [loadedUserId, setLoadedUserId] = useState<string | null | undefined>(
+    undefined,
+  );
+
+  const STORAGE_KEY = userId ? `likedQuoteIds:${userId}` : null;
 
   useEffect(() => {
+    if (!userId) {
+      setQuotes((currentQuotes) =>
+        currentQuotes.map((quote) => ({
+          ...quote,
+          likedBy: [],
+        })),
+      );
+
+      setLoadedUserId(null);
+      return;
+    }
+
+    if (!STORAGE_KEY) return;
+
     try {
       const savedQuoteIds = localStorage.getItem(STORAGE_KEY);
 
-      if (savedQuoteIds) {
-        const likedQuoteIds: QuoteId[] = JSON.parse(savedQuoteIds);
+      const likedQuoteIds: QuoteId[] = savedQuoteIds
+        ? JSON.parse(savedQuoteIds)
+        : [];
 
-        setQuotes((currentQuotes) =>
-          currentQuotes.map((quote) => ({
-            ...quote,
-            likedBy: likedQuoteIds.includes(quote.id) ? [userId] : [],
-          })),
-        );
-      }
+      setQuotes((currentQuotes) =>
+        currentQuotes.map((quote) => ({
+          ...quote,
+          likedBy: likedQuoteIds.includes(quote.id) ? [userId] : [],
+        })),
+      );
     } catch (error) {
       console.error("Failed to load liked quotes:", error);
+
+      setQuotes((currentQuotes) =>
+        currentQuotes.map((quote) => ({
+          ...quote,
+          likedBy: [],
+        })),
+      );
     } finally {
-      setIsLoaded(true);
+      setLoadedUserId(userId);
     }
-  }, []);
+  }, [userId, STORAGE_KEY]);
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!userId || loadedUserId !== userId || !STORAGE_KEY) return;
 
     const likedQuoteIds = quotes
       .filter((quote) => quote.likedBy.includes(userId))
       .map((quote) => quote.id);
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(likedQuoteIds));
-  }, [quotes, isLoaded]);
+  }, [quotes, userId, loadedUserId, STORAGE_KEY]);
 
   function likeQuote(quoteId: QuoteId) {
+    if (!userId) return;
+
     setQuotes((previousQuotes) =>
       previousQuotes.map((quote) => {
         if (quote.id === quoteId) {
@@ -102,6 +123,7 @@ export function QuotesProvider({ children }: QuotesProviderProps) {
         quotes,
         userId,
         index,
+        roles,
         likeQuote,
         handlePrevious,
         handleNext,

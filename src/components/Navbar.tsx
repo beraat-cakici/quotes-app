@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useQuotes } from "@/context/QuotesContext";
 
 import {
   NavigationMenu,
@@ -17,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 
 export function Navbar() {
   const [mounted, setMounted] = useState(false);
+  const { userId, roles } = useQuotes();
 
   useEffect(() => {
     setMounted(true);
@@ -28,10 +30,21 @@ export function Navbar() {
   const links = [
     { href: "/", label: "Home" },
     { href: "/user/quotes/liked", label: "Liked Quotes" },
+    ...(userId
+      ? [
+          { href: "/user/profile", label: "Profile" },
+          ...(roles.includes("Admin")
+            ? [{ href: "/admin", label: "Admin" }]
+            : []),
+          { href: "/auth/logout", label: "Logout" },
+        ]
+      : [
+          { href: "/auth/login?screen_hint=signup", label: "Sign up" },
+          { href: "/auth/login", label: "Login" },
+        ]),
   ];
-  function handleNavigationClick() {
-    console.log("Navbar dispatched clear-page-search");
 
+  function handleNavigationClick() {
     window.dispatchEvent(new Event("clear-page-search"));
   }
   return (
