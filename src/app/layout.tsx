@@ -4,6 +4,8 @@ import { QuotesProvider } from "@/context/QuotesContext";
 import { Navbar } from "@/components/Navbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import type { ReactNode } from "react";
+import { auth0 } from "@/lib/auth0";
+import { UserRole } from "@/types";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,9 +22,17 @@ export const metadata = {
   description: "Discover and save your favorite quotes.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  const session = await auth0.getSession();
+  const roles = (session?.user["https://randomquotes.app/roles"] ??
+    []) as UserRole[];
+
+  console.log(
+    "Auth0 roles claim:",
+    session?.user["https://randomquotes.app/roles"],
+  );
   return (
     <html
       lang="en"
@@ -31,7 +41,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>
-          <QuotesProvider>
+          <QuotesProvider userId={session?.user.sub ?? null} roles={roles}>
             <Navbar />
             {children}
           </QuotesProvider>

@@ -27,14 +27,38 @@ export default function LikedQuotes() {
     };
   }, []);
 
-  const likedQuotes = quotes.filter((quote) => quote.likedBy.includes(userId));
+  const likedQuotes = userId
+    ? quotes.filter((quote) => quote.likedBy.includes(userId))
+    : [];
 
   const filteredQuotes = likedQuotes.filter(
     (quote) =>
       quote.quote.toLowerCase().includes(searchQuery.toLowerCase()) ||
       quote.author.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+  if (!userId) {
+    return (
+      <main className="flex flex-1 items-center justify-center bg-background px-4 py-10">
+        <div className="flex max-w-md flex-col items-center gap-4 text-center">
+          <HeartCrack className="size-12 text-muted-foreground" />
 
+          <h1 className="text-2xl font-bold text-foreground">Login Required</h1>
+
+          <p className="text-muted-foreground">
+            Please log in to view and manage your liked quotes.
+          </p>
+
+          <Button
+            onClick={() => {
+              window.location.href = "/auth/login";
+            }}
+          >
+            Login
+          </Button>
+        </div>
+      </main>
+    );
+  }
   return (
     <main className="flex-1 bg-background px-4 py-10">
       <SearchQuotes value={searchQuery} onChange={setSearchQuery} />
