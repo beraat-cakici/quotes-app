@@ -14,6 +14,10 @@ export interface InitialQuote {
 export interface Quote extends InitialQuote {
   id: QuoteId;
   likedBy: UserId[];
+  createdBy: UserId | null;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface User {
@@ -29,10 +33,18 @@ export interface QuotesContextValue {
   likeQuote: (quoteId: QuoteId) => void;
   handlePrevious: () => void;
   handleNext: () => void;
+  addQuote: (quote: InitialQuote) => void;
+  updateQuote: (quoteId: QuoteId, quote: InitialQuote) => void;
 }
 
 export interface QuotesProviderProps {
   children: ReactNode;
   userId: string | null;
   roles: UserRole[];
+}
+
+export interface QuoteFormProps {
+  mode: "create" | "edit";
+  quoteId?: QuoteId;
+  initialQuote?: InitialQuote;
 }

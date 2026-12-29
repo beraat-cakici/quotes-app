@@ -29,10 +29,6 @@ export default async function RootLayout({
   const roles = (session?.user["https://randomquotes.app/roles"] ??
     []) as UserRole[];
 
-  console.log(
-    "Auth0 roles claim:",
-    session?.user["https://randomquotes.app/roles"],
-  );
   return (
     <html
       lang="en"

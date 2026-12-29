@@ -14,6 +14,7 @@ import type {
   QuoteId,
   QuotesContextValue,
   QuotesProviderProps,
+  InitialQuote,
 } from "@/types";
 
 const QuotesContext = createContext<QuotesContextValue | undefined>(undefined);
@@ -105,6 +106,49 @@ export function QuotesProvider({
     );
   }
 
+  //fix the quote id calculation after mongodb implementation
+  //fix the pending-approved-rejected status after mongodb
+  function addQuote(newQuote: InitialQuote) {
+    if (!userId) return;
+
+    setQuotes((previousQuotes) => {
+      const nextId =
+        Math.max(0, ...previousQuotes.map((quote) => Number(quote.id))) + 1;
+
+      const timestamp = new Date().toISOString();
+
+      const quote: Quote = {
+        ...newQuote,
+        id: nextId,
+        likedBy: [],
+        createdBy: userId,
+        status: "approved",
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+
+      return [...previousQuotes, quote];
+    });
+  }
+
+  function updateQuote(quoteId: QuoteId, updatedQuote: InitialQuote) {
+    if (!userId) return;
+
+    setQuotes((previousQuotes) =>
+      previousQuotes.map((quote) => {
+        if (quote.id !== quoteId || quote.createdBy !== userId) {
+          return quote;
+        }
+
+        return {
+          ...quote,
+          ...updatedQuote,
+          updatedAt: new Date().toISOString(),
+        };
+      }),
+    );
+  }
+
   function handlePrevious() {
     setIndex((currentIndex) =>
       currentIndex === 0 ? initialQuotes.length - 1 : currentIndex - 1,
@@ -127,6 +171,8 @@ export function QuotesProvider({
         likeQuote,
         handlePrevious,
         handleNext,
+        addQuote,
+        updateQuote,
       }}
     >
       {children}
